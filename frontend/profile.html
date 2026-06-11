@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile</title>
+</head>
+<body>
+
+    <h1>Profile</h1>
+    <a href="index.html">Back to Home</a>
+
+    <h2>Your Info</h2>
+    <div id="profileInfo">Loading...</div>
+
+    <h2>Edit Profile</h2>
+    <form id="editForm">
+        <label>Name:<br><input type="text" id="editName"></label><br><br>
+        <label>Age:<br><input type="number" id="editAge" min="1" max="120"></label><br><br>
+        <label>Gender:<br>
+            <select id="editGender">
+                <option value="">Prefer not to say</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+            </select>
+        </label><br><br>
+        <label>Profession:<br><input type="text" id="editProfession"></label><br><br>
+        <label>Computer Experience:<br>
+            <select id="editComputerExperience">
+                <option value="">Select level</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+            </select>
+        </label><br><br>
+        <button type="submit">Save Changes</button>
+    </form>
+
+    <p id="editStatus"></p>
+
+    <hr>
+
+    <h2>AI Feedback</h2>
+    <p>Click the button to get personalized AI feedback based on your game performance.</p>
+    <button onclick="getFeedback()">Get AI Feedback</button>
+    <p id="feedbackResult" style="border: 1px solid black; padding: 10px; max-width: 600px; display:none;"></p>
+
+    <h2>Feedback History</h2>
+    <button onclick="loadFeedbackHistory()">Load Feedback History</button>
+    <div id="feedbackHistory"></div>
+
+    <hr>
+
+    <h2>Danger Zone</h2>
+    <button onclick="deleteAccount()" style="color:red;">Delete My Account</button>
+    <p id="deleteStatus"></p>
+
+    <script>
+        const API = 'http://localhost:5000';
+
+        const userId = localStorage.getItem('user_id');
+
+        if (!userId) {
+            document.body.innerHTML = '<p>You must be <a href="login.html">logged in</a> to view this page.</p>';
+        } else {
+            loadProfile();
+        }
+
+        function loadProfile() {
+            fetch(`${API}/users/${userId}`, { credentials: 'include' })
+            .then(res => res.json())
+            .then(user => {
+                document.getElementById('profileInfo').innerHTML = `
+                    <p><strong>Username:</strong> ${user.username}</p>
+                    <p><strong>Name:</strong> ${user.name || '—'}</p>
+                    <p><strong>Age:</strong> ${user.age || '—'}</p>
+                    <p><strong>Gender:</strong> ${user.gender || '—'}</p>
+                    <p><strong>Profession:</strong> ${user.profession || '—'}</p>
+                    <p><strong>Computer Experience:</strong> ${user.computer_experience || '—'}</p>
+                `;
+
+                // Pre-fill edit form
+                document.getElementById('editName').value = user.name || '';
+                document.getElementById('editAge').value = user.age || '';
+                document.getElementById('editGender').value = user.gender || '';
+                document.getElementById('editProfession').value = user.profession || '';
+                document.getElementById('editComputerExperience').value = user.computer_experience || '';
+            })
+            .catch(err => {
+                document.getElementById('profileInfo').textContent = 'Failed to load profile: ' + err;
+            });
+        }
+
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const data = {
+                name: document.getElementById('editName').value || null,
+                age: document.getElementById('editAge').value ? parseInt(document.getElementById('editAge').value) : null,
+                gender: document.getElementById('editGender').value || null,
+                profession: document.getElementById('editProfession').value || null,
+                computer_experience: document.getElementById('editComputerExperience').value || null
+            };
+
+            fetch(`${API}/users/${userId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(json => {
+                if (json.id || json.username) {
+                    document.getElementById('editStatus').textContent = 'Profile updated!';
+                    loadProfile();
+                } else {
+                    document.getElementById('editStatus').textContent = 'Error: ' + (json.error || JSON.stringify(json));
+                }
+            })
+            .catch(err => {
+                document.getElementById('editStatus').textContent = 'Request failed: ' + err;
+            });
+        });
+
+        function getFeedback() {
+            const feedbackEl = document.getElementById('feedbackResult');
+            feedbackEl.style.display = 'block';
+            feedbackEl.textContent = 'Asking AI... please wait...';
+
+            fetch(`${API}/feedback/${userId}`, { credentials: 'include' })
+            .then(res => res.json())
+            .then(json => {
+                if (json.feedback_text) {
+                    feedbackEl.textContent = json.feedback_text;
+                } else if (json.feedback) {
+                    feedbackEl.textContent = json.feedback;
+                } else {
+                    feedbackEl.textContent = 'Response: ' + JSON.stringify(json);
+                }
+            })
+            .catch(err => {
+                feedbackEl.textContent = 'Request failed: ' + err;
+            });
+        }
+
+        function loadFeedbackHistory() {
+            const historyEl = document.getElementById('feedbackHistory');
+            historyEl.textContent = 'Loading...';
+
+            fetch(`${API}/feedback/history/${userId}`, { credentials: 'include' })
+            .then(res => res.json())
+            .then(data => {
+                if (!Array.isArray(data) || data.length === 0) {
+                    historyEl.textContent = 'No feedback history found.';
+                    return;
+                }
+
+                historyEl.innerHTML = data.map(f => `
+                    <div style="border:1px solid black; padding:8px; margin:8px 0; max-width:600px;">
+                        <small>${f.created_at || ''}</small>
+                        <p>${f.feedback_text || f.feedback || JSON.stringify(f)}</p>
+                    </div>
+                `).join('');
+            })
+            .catch(err => {
+                historyEl.textContent = 'Request failed: ' + err;
+            });
+        }
+
+        function deleteAccount() {
+            if (!confirm('Are you sure you want to delete your account? This cannot be undone.')) return;
+
+            fetch(`${API}/users/${userId}`, {
+                method: 'DELETE',
+                credentials: 'include'
+            })
+            .then(res => res.json())
+            .then(json => {
+                if (json.message || json.success) {
+                    localStorage.removeItem('user_id');
+                    localStorage.removeItem('username');
+                    document.getElementById('deleteStatus').textContent = 'Account deleted. Redirecting...';
+                    setTimeout(() => window.location.href = 'index.html', 1500);
+                } else {
+                    document.getElementById('deleteStatus').textContent = 'Error: ' + (json.error || JSON.stringify(json));
+                }
+            })
+            .catch(err => {
+                document.getElementById('deleteStatus').textContent = 'Request failed: ' + err;
+            });
+        }
+    </script>
+
+</body>
+</html>

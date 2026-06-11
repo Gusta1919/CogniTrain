@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Game History</title>
+</head>
+<body>
+
+    <h1>Game History</h1>
+    <a href="index.html">Back to Home</a>
+
+    <h2>Filters</h2>
+
+    <label>Game Type:
+        <select id="filterGameType">
+            <option value="">All</option>
+            <option value="reaction_time">Reaction Time</option>
+            <option value="memory_sequence">Memory Sequence</option>
+            <option value="typing_speed">Typing Speed</option>
+        </select>
+    </label>
+    &nbsp;&nbsp;
+
+    <label>Date From: <input type="date" id="filterDateFrom"></label>
+    &nbsp;&nbsp;
+    <label>Date To: <input type="date" id="filterDateTo"></label>
+    &nbsp;&nbsp;
+
+    <label>Min Score: <input type="number" id="filterMinScore" style="width:80px;"></label>
+    &nbsp;&nbsp;
+    <label>Max Score: <input type="number" id="filterMaxScore" style="width:80px;"></label>
+    &nbsp;&nbsp;
+
+    <button onclick="loadResults()">Apply Filters</button>
+    <button onclick="clearFilters()">Clear Filters</button>
+
+    <h2>Results</h2>
+    <p id="statusMsg"></p>
+
+    <table id="resultsTable" border="1" cellpadding="5">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Game Type</th>
+                <th>Score</th>
+                <th>Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="resultsBody">
+            <tr><td colspan="5">Click "Apply Filters" to load results.</td></tr>
+        </tbody>
+    </table>
+
+    <script>
+        const API = 'http://localhost:5000';
+
+        function loadResults() {
+            const userId = localStorage.getItem('user_id');
+            if (!userId) {
+                document.getElementById('statusMsg').textContent = 'You must be logged in.';
+                return;
+            }
+
+            // Build query string from filters
+            const params = new URLSearchParams();
+            const gameType = document.getElementById('filterGameType').value;
+            const dateFrom = document.getElementById('filterDateFrom').value;
+            const dateTo = document.getElementById('filterDateTo').value;
+            const minScore = document.getElementById('filterMinScore').value;
+            const maxScore = document.getElementById('filterMaxScore').value;
+
+            if (gameType) params.append('game_type', gameType);
+            if (dateFrom) params.append('date_from', dateFrom);
+            if (dateTo) params.append('date_to', dateTo);
+            if (minScore) params.append('min_score', minScore);
+            if (maxScore) params.append('max_score', maxScore);
+
+            const url = `${API}/results?${params.toString()}`;
+
+            fetch(url, { credentials: 'include' })
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('resultsBody');
+                tbody.innerHTML = '';
+
+                if (!Array.isArray(data) || data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5">No results found.</td></tr>';
+                    return;
+                }
+
+                data.forEach(r => {
+                    const row = document.createElement('tr');
+                    row.id = 'row-' + r.id;
+                    row.innerHTML = `
+                        <td>${r.id}</td>
+                        <td>${r.game_type}</td>
+                        <td>${r.score}</td>
+                        <td>${r.timestamp || r.created_at || ''}</td>
+                        <td><button onclick="deleteResult(${r.id})">Delete</button></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                document.getElementById('statusMsg').textContent = `Loaded ${data.length} result(s).`;
+            })
+            .catch(err => {
+                document.getElementById('statusMsg').textContent = 'Request failed: ' + err;
+            });
+        }
+
+        function deleteResult(id) {
+            if (!confirm(`Delete result #${id}?`)) return;
+
+            fetch(`${API}/results/${id}`, {
+                method: 'DELETE',
+                credentials: 'include'
+            })
+            .then(res => res.json())
+            .then(json => {
+                if (json.message || json.success) {
+                    const row = document.getElementById('row-' + id);
+                    if (row) row.remove();
+                    document.getElementById('statusMsg').textContent = `Result #${id} deleted.`;
+                } else {
+                    document.getElementById('statusMsg').textContent = 'Delete failed: ' + (json.error || JSON.stringify(json));
+                }
+            })
+            .catch(err => {
+                document.getElementById('statusMsg').textContent = 'Request failed: ' + err;
+            });
+        }
+
+        function clearFilters() {
+            document.getElementById('filterGameType').value = '';
+            document.getElementById('filterDateFrom').value = '';
+            document.getElementById('filterDateTo').value = '';
+            document.getElementById('filterMinScore').value = '';
+            document.getElementById('filterMaxScore').value = '';
+            loadResults();
+        }
+    </script>
+
+</body>
+</html>

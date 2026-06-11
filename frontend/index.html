@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CogniTrain - Home</title>
+</head>
+<body>
+
+    <h1>CogniTrain</h1>
+
+    <div id="loggedOut">
+        <p>You are not logged in.</p>
+        <a href="register.html">Register</a> |
+        <a href="login.html">Login</a>
+    </div>
+
+    <div id="loggedIn" style="display:none;">
+        <p>Logged in as: <strong id="displayUsername"></strong></p>
+        <button onclick="logout()">Logout</button>
+
+        <h2>Games</h2>
+        <ul>
+            <li><a href="reaction_time.html">Reaction Time Test</a></li>
+            <li><a href="memory.html">Memory Sequence</a></li>
+            <li><a href="typing.html">Typing Speed Test</a></li>
+        </ul>
+
+        <h2>Account</h2>
+        <ul>
+            <li><a href="history.html">Game History</a></li>
+            <li><a href="profile.html">Profile &amp; AI Feedback</a></li>
+        </ul>
+    </div>
+
+    <hr>
+    <p id="statusMsg"></p>
+
+    <script>
+        const API = 'http://localhost:5000';
+
+        function checkLogin() {
+            const userId = localStorage.getItem('user_id');
+            const username = localStorage.getItem('username');
+            if (userId) {
+                document.getElementById('loggedOut').style.display = 'none';
+                document.getElementById('loggedIn').style.display = 'block';
+                document.getElementById('displayUsername').textContent = username;
+            }
+        }
+
+        function logout() {
+            fetch(`${API}/logout`, {
+                method: 'POST',
+                credentials: 'include'
+            })
+            .then(() => {
+                localStorage.removeItem('user_id');
+                localStorage.removeItem('username');
+                document.getElementById('statusMsg').textContent = 'Logged out.';
+                checkLogin();
+                document.getElementById('loggedOut').style.display = 'block';
+                document.getElementById('loggedIn').style.display = 'none';
+            })
+            .catch(err => {
+                document.getElementById('statusMsg').textContent = 'Logout failed: ' + err;
+            });
+        }
+
+        checkLogin();
+    </script>
+
+</body>
+</html>

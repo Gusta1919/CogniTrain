@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Reaction Time Test</title>
+    <style>
+        #gameBox {
+            width: 400px;
+            height: 400px;
+            background-color: red;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Reaction Time Test</h1>
+    <a href="index.html">Back to Home</a>
+    <p>When the red box turns green, click as fast as you can.</p>
+
+    <div id="gameBox" onclick="handleClick()">Click to Start</div>
+
+    <p id="result"></p>
+    <p id="attempts"></p>
+
+    <button onclick="saveResult()" id="saveBtn" style="display:none;">Save Result</button>
+
+    <p id="statusMsg"></p>
+
+    <script>
+        const API = 'http://localhost:5000';
+
+        let state = 'idle';
+        let startTime = null;
+        let timeout = null;
+        let lastScore = null;
+        let attempts = [];
+
+        const box = document.getElementById('gameBox');
+        const resultEl = document.getElementById('result');
+        const attemptsEl = document.getElementById('attempts');
+        const saveBtn = document.getElementById('saveBtn');
+        const statusMsg = document.getElementById('statusMsg');
+
+        function handleClick() {
+            if (state === 'idle') {
+                state = 'waiting';
+                box.style.backgroundColor = 'red';
+                box.textContent = 'Wait for green...';
+                resultEl.textContent = '';
+
+                const delay = Math.floor(Math.random() * 3000) + 1000;
+                timeout = setTimeout(() => {
+                    box.style.backgroundColor = 'green';
+                    box.textContent = 'CLICK NOW!';
+                    startTime = Date.now();
+                    state = 'ready';
+                }, delay);
+
+            } else if (state === 'waiting') {
+                clearTimeout(timeout);
+                box.style.backgroundColor = 'red';
+                box.textContent = 'Too early! Click to try again.';
+                resultEl.textContent = 'You clicked too early!';
+                state = 'idle';
+
+            } else if (state === 'ready') {
+                const reactionTime = Date.now() - startTime;
+                lastScore = reactionTime;
+                attempts.push(reactionTime);
+
+                box.style.backgroundColor = 'red';
+                box.textContent = 'Click to try again';
+                resultEl.textContent = `Your reaction time: ${reactionTime}ms`;
+                state = 'idle';
+
+                attemptsEl.textContent = `All attempts: ${attempts.join('ms, ')}ms`;
+                saveBtn.style.display = 'block';
+            }
+        }
+
+        function saveResult() {
+            if (lastScore === null) return;
+
+            const userId = localStorage.getItem('user_id');
+            if (!userId) {
+                statusMsg.textContent = 'You must be logged in to save results.';
+                return;
+            }
+
+            const data = {
+                game_type: 'reaction_time',
+                score: lastScore
+            };
+
+            fetch(`${API}/results`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(json => {
+                if (json.id) {
+                    statusMsg.textContent = `Saved! Score: ${lastScore}ms (result ID: ${json.id})`;
+                    saveBtn.style.display = 'none';
+                } else {
+                    statusMsg.textContent = 'Error saving: ' + (json.error || JSON.stringify(json));
+                }
+            })
+            .catch(err => {
+                statusMsg.textContent = 'Request failed: ' + err;
+            });
+        }
+    </script>
+
+</body>
+</html>
