@@ -1,9 +1,7 @@
 from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager
+from extensions import db, login_manager
+from flask_cors import CORS
 
-db = SQLAlchemy()
-login_manager = LoginManager()
 
 def create_app():
     app = Flask(__name__)
@@ -13,7 +11,16 @@ def create_app():
     app.config['SECRET_KEY'] = 'dev-secret-key'
 
     db.init_app(app)
+    CORS(app, origins="*", supports_credentials=True)
     login_manager.init_app(app)
+
+    from models import User, GameResult, Feedback
+    from routes.results import results_bp
+    app.register_blueprint(results_bp)
+
+    with app.app_context():
+        db.create_all()
+
 
     return app
 
