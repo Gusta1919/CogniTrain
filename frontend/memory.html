@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
     <title>Memory Sequence</title>
 </head>
 <body>
@@ -29,7 +30,7 @@
     <p id="statusMsg"></p>
 
     <script>
-        const API = 'http://localhost:5000';
+        const API = 'http://127.0.0.1:5000';
 
         let sequence = [];
         let playerInput = [];
@@ -124,6 +125,7 @@
             }
 
             const data = {
+                user_id: parseInt(userId),
                 game_type: 'memory_sequence',
                 score: finalScore
             };

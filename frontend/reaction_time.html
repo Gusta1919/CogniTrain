@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
     <title>Reaction Time Test</title>
     <style>
         #gameBox {
@@ -33,7 +34,7 @@
     <p id="statusMsg"></p>
 
     <script>
-        const API = 'http://localhost:5000';
+        const API = 'http://127.0.0.1:5000';
 
         let state = 'idle';
         let startTime = null;
@@ -93,29 +94,28 @@
                 return;
             }
 
-            const data = {
-                game_type: 'reaction_time',
-                score: lastScore
-            };
+            const saves = attempts.map(score =>
+                fetch(`${API}/results`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        user_id: parseInt(userId),
+                        game_type: 'reaction_time',
+                        score: score
+                    })
+                })
+            );
 
-            fetch(`${API}/results`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify(data)
-            })
-            .then(res => res.json())
-            .then(json => {
-                if (json.id) {
-                    statusMsg.textContent = `Saved! Score: ${lastScore}ms (result ID: ${json.id})`;
+            Promise.all(saves)
+                .then(() => {
+                    statusMsg.textContent = `Saved ${attempts.length} attempt(s)!`;
                     saveBtn.style.display = 'none';
-                } else {
-                    statusMsg.textContent = 'Error saving: ' + (json.error || JSON.stringify(json));
-                }
-            })
-            .catch(err => {
-                statusMsg.textContent = 'Request failed: ' + err;
-            });
+                    attempts = [];
+                })
+                .catch(err => {
+                    statusMsg.textContent = 'Request failed: ' + err;
+                });
         }
     </script>
 

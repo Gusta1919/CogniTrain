@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
     <title>CogniTrain - Home</title>
 </head>
 <body>
@@ -36,7 +37,7 @@
     <p id="statusMsg"></p>
 
     <script>
-        const API = 'http://localhost:5000';
+        const API = 'http://127.0.0.1:5000';
 
         function checkLogin() {
             const userId = localStorage.getItem('user_id');

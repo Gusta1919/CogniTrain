@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
     <title>Typing Speed Test</title>
 </head>
 <body>
@@ -22,7 +23,7 @@
     <p id="statusMsg"></p>
 
     <script>
-        const API = 'http://localhost:5000';
+        const API = 'http://127.0.0.1:5000';
 
         const prompts = [
             "The quick brown fox jumps over the lazy dog near the river bank.",
@@ -90,6 +91,7 @@
             }
 
             const data = {
+                user_id: parseInt(userId),
                 game_type: 'typing_speed',
                 score: finalWpm
             };

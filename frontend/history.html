@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
     <title>Game History</title>
 </head>
 <body>
@@ -53,7 +54,7 @@
     </table>
 
     <script>
-        const API = 'http://localhost:5000';
+        const API = 'http://127.0.0.1:5000';
 
         function loadResults() {
             const userId = localStorage.getItem('user_id');
@@ -76,7 +77,9 @@
             if (minScore) params.append('min_score', minScore);
             if (maxScore) params.append('max_score', maxScore);
 
+            params.append('user_id', userId);
             const url = `${API}/results?${params.toString()}`;
+
 
             fetch(url, { credentials: 'include' })
             .then(res => res.json())
