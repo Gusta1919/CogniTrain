@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from extensions import db
 
 class User(db.Model):
@@ -12,7 +12,7 @@ class User(db.Model):
     gender = db.Column(db.String(20))
     profession = db.Column(db.String(100))
     computer_experience = db.Column(db.String(1000))
-    creation_date = db.Column(db.DateTime, default=datetime.utcnow)
+    creation_date = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
     def __repr__(self):
         return f'<User {self.username}>'
