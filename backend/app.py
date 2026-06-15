@@ -1,7 +1,7 @@
 from flask import Flask
 from extensions import db, login_manager
 from flask_cors import CORS
-
+from routes.profile import profile_layout
 
 def create_app():
     app = Flask(__name__)
@@ -17,12 +17,23 @@ def create_app():
     from models import User, GameResult, Feedback
     from routes.results import results_bp
     app.register_blueprint(results_bp)
+    app.register_blueprint(profile_layout)
 
     with app.app_context():
         db.create_all()
 
+    @app.route("/test")
+    def test():
+        return "Flask is working!"
+
+    @app.route("/debug")
+    def debug():
+        return "DEBUG WORKS"
+    
+    print(app.url_map)
 
     return app
+
 
 if __name__ == '__main__':
     app = create_app()
