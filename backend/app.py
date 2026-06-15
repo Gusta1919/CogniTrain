@@ -21,14 +21,6 @@ def create_app():
 
     with app.app_context():
         db.create_all()
-
-    @app.route("/test")
-    def test():
-        return "Flask is working!"
-
-    @app.route("/debug")
-    def debug():
-        return "DEBUG WORKS"
     
     print(app.url_map)
 
