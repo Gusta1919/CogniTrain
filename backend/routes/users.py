@@ -45,6 +45,6 @@ def login() -> Tuple[Response, int]:
         return jsonify({"error": "Invalid username or password."}), 401
 
     login_user(user)
-    return jsonify({"user_id": user.id}), 200
+    return jsonify({"user_id": user.id, "username": user.username}), 200
 
     

@@ -1,29 +1,40 @@
-from flask import Blueprint, request, jsonify
+"""
+Communication with endpoints in purpose to gather and save game 
+results/data to the database.
+"""
+
+from typing import Tuple
+from flask import Blueprint, request, jsonify, Response
 from models import GameResult
 from extensions import db
 
-
+#Blueprint connecting the endpoints in this file to app.py
 results_bp = Blueprint('results', __name__)
 
-# Save a new game to database
 @results_bp.route('/results', methods=['POST'])
-def save_result():
+def save_result() -> Tuple[Response, int]:
+    """
+    Saving the new game result to the database.
+    """
     data = request.get_json()
-    
+
     new_result = GameResult(
         user_id=data['user_id'],
         game_type=data['game_type'],
         score=data['score']
     )
-    
+
     db.session.add(new_result)
     db.session.commit()
-    
+
     return jsonify({'message': 'Game result saved', 'id': new_result.id}), 201
 
-# Get all game results for a user with optional picked filters
 @results_bp.route('/results', methods=['GET'])
-def get_results():
+def get_results() -> Response:
+    """
+    Get a user's game results, with possibility to filter it by:
+    game type, date range, and score range.
+    """
     user_id = request.args.get('user_id')
     game_type = request.args.get('game_type')
     date_from = request.args.get('date_from')
@@ -53,11 +64,13 @@ def get_results():
         'timestamp': r.timestamp
     } for r in results])
 
-# Get a specific game played by particullar ID(user)
 @results_bp.route('/results/<int:id>', methods=['GET'])
-def get_result(id):
+def get_result(id: int) -> Response:
+    """
+    Retrieve a single game result by its ID.
+    """
     result = GameResult.query.get_or_404(id)
-    
+
     return jsonify({
         'id': result.id,
         'game_type': result.game_type,
@@ -65,12 +78,14 @@ def get_result(id):
         'timestamp': result.timestamp
     })
 
-# Delete a specific game played by particullar ID(user)
 @results_bp.route('/results/<int:id>', methods=['DELETE'])
-def delete_result(id):
+def delete_result(id: int) -> Response:
+    """
+    Delete a single game result by its ID.
+    """
     result = GameResult.query.get_or_404(id)
-    
+
     db.session.delete(result)
     db.session.commit()
-    
+
     return jsonify({'message': 'Result deleted'})
