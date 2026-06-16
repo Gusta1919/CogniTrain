@@ -6,7 +6,10 @@ from extensions import db
 
 load_dotenv()
 
-def general_data(user_id):
+def general_data(user_id)->dict:
+   
+    """Returns the name, age, gender, computer experience and profession from the database"""
+    
     user = User.query.get(user_id)
     return {
         'age': user.age,
@@ -15,14 +18,22 @@ def general_data(user_id):
         'profession': user.profession
     }
 
-def game_data(user_id):
+def game_data(user_id)->list[GameResult]:
+    
+    """Returns game data such as games played and performance"""
+    
     return GameResult.query.filter_by(user_id=user_id).all()
 
-def feedback_data(user_id):
+def feedback_data(user_id)->list[Feedback]:
+    
+    """Returns the feedback that the user has previously received"""
+    
     return Feedback.query.filter_by(user_id=user_id).all()
 
-def feedback_groq(user_id, game_result_id):
-
+def feedback_groq(user_id, game_result_id)->str:
+    
+    """Returns the feedback that is received from the llm and adds it to the databse"""
+    
     userdata = general_data(user_id)
     usergamedata = game_data(user_id)
     userfeedback = feedback_data(user_id)
