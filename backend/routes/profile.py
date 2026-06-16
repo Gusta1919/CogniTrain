@@ -151,9 +151,9 @@ def delete_profile() -> tuple[Response, int]:
 
     Feedback.query.filter_by(user_id=user.id).delete()
     GameResult.query.filter_by(user_id=user.id).delete()
-    logout_user()
     db.session.delete(user)
     db.session.commit()
+    logout_user()
     return jsonify({"message": "Deleted profile!"}), 200
 
 @profile_layout.route("/logout", methods=["POST"])

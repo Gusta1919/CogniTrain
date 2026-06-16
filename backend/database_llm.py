@@ -86,7 +86,3 @@ def feedback_groq(user_id, game_result_id)->str:
     db.session.commit()
 
     return feedback_text
-
-
-    
-
