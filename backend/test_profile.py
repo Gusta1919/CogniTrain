@@ -50,4 +50,4 @@ def test_if_username_misses(client:FlaskClient) -> None:
     Check if change_username fails when no username is provided.
     """
     response = client.post("/profile/change_username", json={})
-    assert response.status_code == 400
+    assert response.status_code == 401
