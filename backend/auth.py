@@ -1,8 +1,8 @@
 import json
 import os
 
-def is_password_valid(password):
-
+def is_password_valid(password: str) -> bool:
+    '''Check if a password is valid.'''
     if len(password) < 8:
         return False
 

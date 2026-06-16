@@ -1,7 +1,11 @@
 from flask import Flask
 from extensions import db, login_manager
 from flask_cors import CORS
+from models import User
 
+@login_manager.user_loader
+def load_user(user_id: str) -> User | None:
+    return db.session.get(User, int(user_id))
 
 def create_app():
     app = Flask(__name__)
