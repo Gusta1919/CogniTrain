@@ -7,11 +7,7 @@ feedback_bp = Blueprint('feedback', __name__)
 @feedback_bp.route('/feedback/<int:user_id>', methods=['GET'])
 def get_feedback(user_id:int)->tuple:
 
-    """
-        Returns the latest feedback from the database and also calls on groq to create new feedback
-        Args: user_id: the id of the user for which the feedback is being generated.
-        Returns: feedback text in json format with 200 status or 404 in the case that there is no information to go on
-    """
+    """Returns the latest feedback from the database and also calls on groq to create new feedback"""
     
     latest_result = GameResult.query.filter_by(user_id=user_id).order_by(GameResult.timestamp.desc()).first()
     if not latest_result:
@@ -23,11 +19,7 @@ def get_feedback(user_id:int)->tuple:
 @feedback_bp.route('/feedback/history/<int:user_id>', methods=['GET'])
 def get_feedback_history(user_id:int)->tuple:
 
-    """
-        Returns the history of the user from the database in the order of latest to earliest
-        Args: user_id: the id of the user for which the history of the feedback is being generated
-        Returns: json array containg all the feedback from the past games from the database alongside the id and the date that they were created at
-    """
+    """Returns the history of the user from the database in the order of latest to earliest"""
     
     history = Feedback.query.filter_by(user_id=user_id).order_by(Feedback.created_at.desc()).all()
     return jsonify([{
