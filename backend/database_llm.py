@@ -5,7 +5,6 @@ from models import User, GameResult, Feedback
 from extensions import db
 
 load_dotenv()
-load_db()
 
 def general_data(user_id)->dict:
    
