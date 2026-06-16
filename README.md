@@ -33,10 +33,13 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Make a `.env` file in `backend/` with:
+Copy `.env.example` to `.env` and fill in your own values:
+```bash
+cp .env.example .env
 ```
-GROQ_API_KEY=your_groq_key
-SECRET_KEY=any_random_string
+```
+GROQ_API_KEY=your_groq_key       # get a free one at console.groq.com
+SECRET_KEY=any_random_string     # just needs to exist, can be anything
 ```
 
 Then just run it:
