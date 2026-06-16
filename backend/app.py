@@ -1,7 +1,12 @@
 from flask import Flask
 from extensions import db, login_manager
 from flask_cors import CORS
+from models import User
 from routes.profile import profile_layout
+
+@login_manager.user_loader
+def load_user(user_id: str) -> User | None:
+    return db.session.get(User, int(user_id))
 
 def create_app():
     app = Flask(__name__)
@@ -16,16 +21,19 @@ def create_app():
 
     from models import User, GameResult, Feedback
     from routes.results import results_bp
+    from routes.users import users_bp
+    from routes.feedback import feedback_bp
+
     app.register_blueprint(results_bp)
+    app.register_blueprint(users_bp)
+    app.register_blueprint(feedback_bp)
     app.register_blueprint(profile_layout)
 
     with app.app_context():
         db.create_all()
-    
-    print(app.url_map)
+
 
     return app
-
 
 if __name__ == '__main__':
     app = create_app()

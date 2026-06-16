@@ -1,6 +1,9 @@
-from flask import Blueprint, request, redirect, url_for, session, render_template, Response
+from flask import Blueprint, request, jsonify, Response
 from models import User, GameResult, Feedback
 from extensions import db
+from werkzeug.security import check_password_hash, generate_password_hash
+from flask_login import current_user, logout_user
+
 
 profile_layout = Blueprint("profile", __name__)
 
@@ -9,13 +12,10 @@ def get_current_user() -> User | None:
     Check what user is currently logged in.
     Returns None if no user is logged in.
     """
-    user_id = session.get("user_id")
-    if not user_id:
-        return None
-    return User.query.get(user_id)
+    return current_user if current_user.is_authenticated else None
 
 @profile_layout.route("/profile")
-def profile() -> Response | str:
+def profile() -> tuple [str, int]:
     """
     Displays profile page of the user.
     """
@@ -35,7 +35,8 @@ def change_username() -> tuple[str, int]:
     if not user:
         return "Not logged in!", 401 #Change to redirect(url_for("login")) after login page is made
     
-    new_username = request.form.get("username")
+    data = request.get_json(silent=True) or {}
+    new_username = data.get("username")
     if not new_username:
         return "Missing username!", 400
     if new_username != user.username:
@@ -57,10 +58,11 @@ def change_password() -> tuple[str, int]:
     if not user:
         return "Not logged in!", 401 #Change to redirect(url_for("login")) after login page is made
      
-    new_password = request.form.get("password")
+    data = request.get_json(silent=True) or {}
+    new_password = data.get("password")
     if not new_password:
         return "Missing password!", 400
-    user.password = new_password
+    user.password = generate_password_hash(new_password)
     db.session.commit()
 
     return "Password changed!", 200
@@ -76,12 +78,13 @@ def reset_data() -> tuple[str, int]:
     if not user:
         return "Not logged in!", 401 #Change to redirect(url_for("login")) after login page is made
     
-    password = request.form.get("password")
+    data = request.get_json(silent=True) or {}
+    password = data.get("password")
     
     if not password:
         return "Password required!", 400
     
-    if password != user.password:
+    if not check_password_hash(user.password, password):
         return "Incorrect password!", 403
     
     GameResult.query.filter_by(user_id=user.id).delete()
@@ -100,17 +103,29 @@ def delete_profile() -> tuple[str, int]:
     if not user:
         return "Not logged in!", 401 #Change to redirect(url_for("login")) after login page is made
     
-    password = request.form.get("password")
+    data = request.get_json(silent=True) or {}
+    password = data.get("password")
     
     if not password:
         return "Password required!", 400
     
-    if password != user.password:
+    if not check_password_hash(user.password, password):
         return "Incorrect password!", 403
     
     Feedback.query.filter_by(user_id=user.id).delete()
     GameResult.query.filter_by(user_id=user.id).delete()
+    logout_user()
     db.session.delete(user)
     db.session.commit()
     return "Deleted profile!", 200
+
+@profile_layout.route("/logout", methods=["POST"])
+def logout() -> tuple[Response, int]:
+    """
+    Allows user to log out.
+    """
+    logout_user()
+    return jsonify({
+        "message" : "Logged out"
+    }), 200
 
