@@ -6,6 +6,7 @@ from dotenv import User ,GameResult, Feedback
 from extensions import db
 
 load_dotenv()
+load_db()
 
 def general_data(username):
     user=User.query.get(username)
