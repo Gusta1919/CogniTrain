@@ -1,0 +1,8 @@
+flask
+flask-login
+flask-sqlalchemy
+werkzeug
+python-dotenv
+groq
+pytest
+flask-cors

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+    <title>Memory Sequence</title>
+</head>
+<body>
+    <div class="page">
+
+    <h1>Memory Sequence</h1>
+    <a href="index.html">Back to Home</a>
+    <p>Watch the sequence of numbers light up, then click them in the same order.</p>
+
+    <p>Level: <strong id="levelDisplay">1</strong></p>
+
+    <div id="buttons">
+        <button onclick="handlePad(1)" id="pad1">1</button>
+        <button onclick="handlePad(2)" id="pad2">2</button>
+        <button onclick="handlePad(3)" id="pad3">3</button>
+        <button onclick="handlePad(4)" id="pad4">4</button>
+        <button onclick="handlePad(5)" id="pad5">5</button>
+        <button onclick="handlePad(6)" id="pad6">6</button>
+    </div>
+
+    <br>
+    <button onclick="startGame()" id="startBtn">Start Game</button>
+    <button onclick="saveResult()" id="saveBtn" style="display:none;">Save Result</button>
+
+    <p id="message"></p>
+    <p id="statusMsg"></p>
+
+    <script>
+        const API = 'http://127.0.0.1:5000';
+
+        let sequence = [];
+        let playerInput = [];
+        let level = 1;
+        let accepting = false;
+        let finalScore = null;
+
+        const messageEl = document.getElementById('message');
+        const levelEl = document.getElementById('levelDisplay');
+        const statusMsg = document.getElementById('statusMsg');
+        const saveBtn = document.getElementById('saveBtn');
+        const startBtn = document.getElementById('startBtn');
+
+        function startGame() {
+            sequence = [];
+            playerInput = [];
+            level = 1;
+            finalScore = null;
+            saveBtn.style.display = 'none';
+            startBtn.style.display = 'none';
+            messageEl.textContent = '';
+            nextRound();
+        }
+
+        function nextRound() {
+            accepting = false;
+            playerInput = [];
+            levelEl.textContent = level;
+
+            // Add one more random number to sequence
+            sequence.push(Math.floor(Math.random() * 6) + 1);
+            messageEl.textContent = 'Watch the sequence...';
+
+            playSequence(() => {
+                messageEl.textContent = 'Your turn! Repeat the sequence.';
+                accepting = true;
+            });
+        }
+
+        function playSequence(callback) {
+            let i = 0;
+            function step() {
+                if (i >= sequence.length) {
+                    callback();
+                    return;
+                }
+                const padId = 'pad' + sequence[i];
+                const pad = document.getElementById(padId);
+                pad.style.background = 'yellow';
+                setTimeout(() => {
+                    pad.style.background = '';
+                    i++;
+                    setTimeout(step, 300);
+                }, 600);
+            }
+            setTimeout(step, 500);
+        }
+
+        function handlePad(num) {
+            if (!accepting) return;
+
+            playerInput.push(num);
+            const idx = playerInput.length - 1;
+
+            if (playerInput[idx] !== sequence[idx]) {
+                // Wrong
+                accepting = false;
+                finalScore = level - 1;
+                messageEl.textContent = `Wrong! You reached level ${finalScore}. Game over.`;
+                saveBtn.style.display = 'block';
+                startBtn.style.display = 'block';
+                startBtn.textContent = 'Play Again';
+                return;
+            }
+
+            if (playerInput.length === sequence.length) {
+                // Completed this round
+                accepting = false;
+                level++;
+                messageEl.textContent = 'Correct! Get ready for next level...';
+                setTimeout(nextRound, 1000);
+            }
+        }
+
+        function saveResult() {
+            if (finalScore === null) return;
+
+            const userId = localStorage.getItem('user_id');
+            if (!userId) {
+                statusMsg.textContent = 'You must be logged in to save results.';
+                return;
+            }
+
+            const data = {
+                user_id: parseInt(userId),
+                game_type: 'memory_sequence',
+                score: finalScore
+            };
+
+            fetch(`${API}/results`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(json => {
+                if (json.id) {
+                    statusMsg.textContent = `Saved! Score: level ${finalScore} (result ID: ${json.id})`;
+                    saveBtn.style.display = 'none';
+                } else {
+                    statusMsg.textContent = 'Error saving: ' + (json.error || JSON.stringify(json));
+                }
+            })
+            .catch(err => {
+                statusMsg.textContent = 'Request failed: ' + err;
+            });
+        }
+    </script>
+
+</div>
+</body>
+</html>

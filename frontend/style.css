@@ -1,0 +1,259 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    min-height: 100%;
+}
+
+body {
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #1a1a2e;
+    padding: 50px 20px;
+    line-height: 1.6;
+}
+
+.page {
+    background: white;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 36px 40px;
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+}
+
+h1 {
+    font-size: 2.1rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #2d2d44;
+}
+
+h2 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 22px 0 12px;
+    color: #2d2d44;
+}
+
+a {
+    color: #5d3fd3;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+p {
+    margin: 10px 0;
+}
+
+button {
+    background: #5d3fd3;
+    color: white;
+    border: none;
+    padding: 11px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 4px 2px;
+    transition: background 0.15s ease, transform 0.05s ease;
+}
+
+button:hover {
+    background: #4a2fb0;
+    transform: translateY(-1px);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+button[style*="color:red"],
+button[onclick*="delete"] {
+    background: #e63946;
+}
+
+button[onclick*="delete"]:hover {
+    background: #c52836;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+    width: 100%;
+    padding: 11px 14px;
+    margin: 4px 0 14px;
+    border: 2px solid #e2e2f0;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    background: #fafaff;
+    transition: border-color 0.15s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #5d3fd3;
+    background: #fff;
+}
+
+label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: block;
+    margin-top: 10px;
+    color: #444;
+}
+
+form {
+    background: #f8f7fc;
+    padding: 24px;
+    border-radius: 14px;
+    margin: 16px 0;
+    border: 1px solid #ece9f7;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #ece9f7;
+}
+
+th {
+    background: #5d3fd3;
+    color: white;
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.88rem;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #f0f0f6;
+    font-size: 0.92rem;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tr:hover td {
+    background: #f8f7fc;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid #ece9f7;
+    margin: 24px 0;
+}
+
+#statusMsg, #editStatus, #deleteStatus, #feedbackResult {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: #eafaf0;
+    border-left: 4px solid #2a9d68;
+    border-radius: 0 8px 8px 0;
+    color: #1f6b46;
+    font-size: 0.92rem;
+}
+
+#statusMsg:empty, #editStatus:empty, #deleteStatus:empty, #feedbackResult:empty {
+    display: none;
+}
+
+ul {
+    list-style: none;
+}
+
+ul li {
+    margin: 10px 0;
+}
+
+ul li a {
+    display: block;
+    background: #f8f7fc;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border: 1px solid #ece9f7;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+ul li a:hover {
+    background: #efebfb;
+    box-shadow: 0 4px 14px rgba(93,63,211,0.12);
+    transform: translateY(-1px);
+    text-decoration: none;
+}
+
+/* Reaction time game box */
+#gameBox {
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    transition: background-color 0.1s ease;
+    font-weight: 700;
+    margin: 16px auto;
+}
+
+/* Memory sequence pads */
+#buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+}
+
+#buttons button {
+    width: 64px;
+    height: 64px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    border-radius: 14px;
+    background: #ece9f7;
+    color: #5d3fd3;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+#buttons button:hover {
+    transform: translateY(-2px);
+}
+
+#levelDisplay {
+    color: #5d3fd3;
+    font-size: 1.1em;
+}
+
+/* Typing test prompt */
+#prompt {
+    background: #f8f7fc !important;
+    border: 2px solid #ece9f7 !important;
+    border-radius: 10px;
+    padding: 16px !important;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: #2d2d44;
+    max-width: none !important;
+}
+
+#inputBox {
+    font-family: inherit;
+    font-size: 1rem;
+}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+    <title>Typing Speed Test</title>
+</head>
+<body>
+    <div class="page">
+
+    <h1>Typing Speed Test</h1>
+    <a href="index.html">Back to Home</a>
+    <p>Type the text below as fast and accurately as you can. Timer starts on your first keystroke.</p>
+
+    <p id="prompt" style="border: 1px solid black; padding: 10px; max-width: 600px;"></p>
+
+    <textarea id="inputBox" rows="5" cols="60" placeholder="Start typing here..." disabled></textarea>
+    <br>
+
+    <button onclick="startTest()" id="startBtn">Start</button>
+    <button onclick="saveResult()" id="saveBtn" style="display:none;">Save Result</button>
+
+    <p id="message"></p>
+    <p id="statusMsg"></p>
+
+    <script>
+        const API = 'http://127.0.0.1:5000';
+
+        const prompts = [
+            "The quick brown fox jumps over the lazy dog near the river bank.",
+            "Coding every day helps you build strong problem solving skills over time.",
+            "A journey of a thousand miles begins with a single step forward.",
+            "Science is the key to unlocking the mysteries of the universe around us.",
+            "Practice makes perfect and consistency leads to mastery in any skill."
+        ];
+
+        let startTime = null;
+        let timerStarted = false;
+        let finalWpm = null;
+        let currentPrompt = '';
+
+        const promptEl = document.getElementById('prompt');
+        const inputBox = document.getElementById('inputBox');
+        const messageEl = document.getElementById('message');
+        const statusMsg = document.getElementById('statusMsg');
+        const saveBtn = document.getElementById('saveBtn');
+        const startBtn = document.getElementById('startBtn');
+
+        function startTest() {
+            currentPrompt = prompts[Math.floor(Math.random() * prompts.length)];
+            promptEl.textContent = currentPrompt;
+            inputBox.value = '';
+            inputBox.disabled = false;
+            inputBox.focus();
+            timerStarted = false;
+            startTime = null;
+            finalWpm = null;
+            messageEl.textContent = '';
+            saveBtn.style.display = 'none';
+            startBtn.style.display = 'none';
+        }
+
+        inputBox.addEventListener('input', function() {
+            if (!timerStarted) {
+                startTime = Date.now();
+                timerStarted = true;
+            }
+
+            const typed = inputBox.value;
+
+            if (typed === currentPrompt) {
+                // Done
+                const elapsed = (Date.now() - startTime) / 1000 / 60; // in minutes
+                const wordCount = currentPrompt.split(' ').length;
+                finalWpm = Math.round(wordCount / elapsed);
+
+                inputBox.disabled = true;
+                messageEl.textContent = `Done! Your speed: ${finalWpm} WPM`;
+                saveBtn.style.display = 'block';
+                startBtn.style.display = 'block';
+                startBtn.textContent = 'Try Again';
+            }
+        });
+
+        function saveResult() {
+            if (finalWpm === null) return;
+
+            const userId = localStorage.getItem('user_id');
+            if (!userId) {
+                statusMsg.textContent = 'You must be logged in to save results.';
+                return;
+            }
+
+            const data = {
+                user_id: parseInt(userId),
+                game_type: 'typing_speed',
+                score: finalWpm
+            };
+
+            fetch(`${API}/results`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(json => {
+                if (json.id) {
+                    statusMsg.textContent = `Saved! Score: ${finalWpm} WPM (result ID: ${json.id})`;
+                    saveBtn.style.display = 'none';
+                } else {
+                    statusMsg.textContent = 'Error saving: ' + (json.error || JSON.stringify(json));
+                }
+            })
+            .catch(err => {
+                statusMsg.textContent = 'Request failed: ' + err;
+            });
+        }
+    </script>
+
+</div>
+</body>
+</html>
