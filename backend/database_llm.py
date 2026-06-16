@@ -18,13 +18,13 @@ def general_data(user_id)->dict:
         'profession': user.profession
     }
 
-def game_data(user_id)->dict:
+def game_data(user_id)->list[GameResult]:
     
     """Returns game data such as games played and performance"""
     
     return GameResult.query.filter_by(user_id=user_id).all()
 
-def feedback_data(user_id)->dict:
+def feedback_data(user_id)->list[Feedback]:
     
     """Returns the feedback that the user has previously received"""
     
