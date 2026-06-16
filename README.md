@@ -1,17 +1,17 @@
 # CogniTrain
 
-A small web app for training reaction time, memory, and typing speed.
-You play a game, your score gets saved, and you can ask an AI (Groq/Llama 3)
-for tips based on how you're doing.
+A website for training reaction time, memory, and typing speed among other skills.
+You play a game, your score gets saved, and you receive AI (Groq/Llama 3)
+based feedback based on how you're doing.
 
 ## What's in here
 
 **backend/**
-- `app.py` — builds the Flask app and plugs everything together
+- `app.py` — builds the Flask app and conects everything 
 - `extensions.py` — the database and login manager, kept separate to avoid import issues
 - `models.py` — the 3 database tables: User, GameResult, Feedback
-- `auth.py` — checks if a password is strong enough
-- `database_llm.py` — pulls a user's data and asks Groq for feedback
+- `auth.py` — checks if a password is week 
+- `database_llm.py` — pulls a user's data and asks Groq for personalised feedback
 - `routes/` — all the actual endpoints, split by topic (results, users, feedback, profile)
 - `test_*.py` + `conftest.py` — the test suite
 - `.env` — your secret keys, never committed to git
