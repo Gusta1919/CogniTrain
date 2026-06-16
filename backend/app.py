@@ -2,6 +2,7 @@ from flask import Flask
 from extensions import db, login_manager
 from flask_cors import CORS
 from models import User
+from routes.profile import profile_layout
 
 @login_manager.user_loader
 def load_user(user_id: str) -> User | None:
@@ -26,6 +27,7 @@ def create_app():
     app.register_blueprint(results_bp)
     app.register_blueprint(users_bp)
     app.register_blueprint(feedback_bp)
+    app.register_blueprint(profile_layout)
 
     with app.app_context():
         db.create_all()
