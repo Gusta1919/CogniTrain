@@ -4,5 +4,3 @@ __pycache__/
 *.pyc
 .DS_Store
 database.db
-PROJECT_CONTEXT.md
-RESUME_HERE.md
