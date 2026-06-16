@@ -1,34 +1,33 @@
-from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
 from groq import Groq
-import os 
-from dotenv import User ,GameResult, Feedback
+import os
+from dotenv import load_dotenv
+from models import User, GameResult, Feedback
 from extensions import db
 
 load_dotenv()
 
-def general_data(username):
-    user=User.query.get(username)
-    return{
-        'age':user.age,
-        'gender':user.gender,
-        'computer_experience':user.computer_experience,
-        'profession':user.profesion
+def general_data(user_id):
+    user = User.query.get(user_id)
+    return {
+        'age': user.age,
+        'gender': user.gender,
+        'computer_experience': user.computer_experience,
+        'profession': user.profession
     }
 
-def game_data(id):
-    return GameResult.query.filter_by(user_id=id).all()
+def game_data(user_id):
+    return GameResult.query.filter_by(user_id=user_id).all()
 
-def feedback_data(id):
-    return Feedback.query.filter_by(user_id=id).all()
+def feedback_data(user_id):
+    return Feedback.query.filter_by(user_id=user_id).all()
 
-def feedback_groq(username, id):
+def feedback_groq(user_id, game_result_id):
 
-    userdata=general_data(username=username)
-    usergamedata=game_data(id=id)
-    userfeedback=feedback_data(id)
-    question=("For an user that has the attached game history and information how can they further improve?")
-    prompt=f"{question}{userdata}{usergamedata}{userfeedback}"
+    userdata = general_data(user_id)
+    usergamedata = game_data(user_id)
+    userfeedback = feedback_data(user_id)
+    question = "For a user that has the attached game history and information how can they further improve?"
+    prompt = f"{question}{userdata}{usergamedata}{userfeedback}"
 
     client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
@@ -37,7 +36,17 @@ def feedback_groq(username, id):
         messages=[
             {"role": "user", "content": prompt}
         ])
-    return (response.choices[0].message.content)
+    feedback_text = response.choices[0].message.content
+
+    new_feedback = Feedback(
+        user_id=user_id,
+        game_result_id=game_result_id,
+        feedback_text=feedback_text
+    )
+    db.session.add(new_feedback)
+    db.session.commit()
+
+    return feedback_text
 
 
     
