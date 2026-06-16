@@ -8,7 +8,11 @@ load_dotenv()
 
 def general_data(user_id)->dict:
    
-    """Returns the name, age, gender, computer experience and profession from the database"""
+    """
+    Returns the name, age, gender, computer experience and profession from the database
+    Args: user_id: the id of the user for which age, gender, computer experience and profession is returned
+    Returns: a dictionary that have the keys age, gender, computer experience and profession
+    """
     
     user = User.query.get(user_id)
     return {
@@ -20,19 +24,32 @@ def general_data(user_id)->dict:
 
 def game_data(user_id)->list[GameResult]:
     
-    """Returns game data such as games played and performance"""
+    """
+    Returns game data such as games played and performance
+    Args:user_id: the id of the user for which the data is retrieved
+    Returns: a list that contains all the game results for the specific user
+    """
     
     return GameResult.query.filter_by(user_id=user_id).all()
 
 def feedback_data(user_id)->list[Feedback]:
     
-    """Returns the feedback that the user has previously received"""
+    """
+    Returns the feedback that the user has previously received
+    Args: user_id: the id of the user for which the data is being retrieved
+    Returns: a list that contains all the feedback the user has previously received
+    """
     
     return Feedback.query.filter_by(user_id=user_id).all()
 
 def feedback_groq(user_id, game_result_id)->str:
     
-    """Returns the feedback that is received from the llm and adds it to the databse"""
+    """
+    Returns the feedback that is received from the llm and adds it to the databse
+    Args: user_id: the id of the user for which the data is being retrieved
+          game_result_id: the id for the game that feedback is being received on
+   Returns: a string that contains the new feedback
+    """
     
     userdata = general_data(user_id)
     usergamedata = game_data(user_id)
