@@ -16,7 +16,10 @@ def create_app():
 
     from models import User, GameResult, Feedback
     from routes.results import results_bp
+    from routes.users import users_bp
+
     app.register_blueprint(results_bp)
+    app.register_blueprint(users_bp)
 
     with app.app_context():
         db.create_all()
